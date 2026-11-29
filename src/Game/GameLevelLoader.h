@@ -20,11 +20,6 @@ bool readGameRecipe(const std::string& engine_, Recipe& rRecipe_, const nlohmann
 /* Gives a level of the game's (the recipe's keys) its instance, collision and placed entities; with keepInstance_ only the entities (resetLevel). */
 void buildGameLevel(Level& rLevel_, Recipe& rRecipe_, bool keepInstance_);
 
-#ifdef EDITOR
-/* Writes the fields File > New level has for one of the game's engines into the level file; false (nothing written) if rLevel_.engine is not one of them. Throws std::runtime_error when a field it needs is empty. */
-bool writeGameLevelFile(const NewLevelFile& rLevel_, nlohmann::ordered_json& rFile_);
-#endif
-
 /* Calls the function for every entity key of the generated entity tables the registry names (and the ones a stage's own code creates), each table in turn: the source of the prefabs (Prefab.h). The keys live for the whole run. */
 void forEachSAEntityKey(const std::function<void(const SAEntityKey&)>& rFunction_);
 void forEachONEEntityKey(const std::function<void(const STH2005::EntityKey&)>& rFunction_);

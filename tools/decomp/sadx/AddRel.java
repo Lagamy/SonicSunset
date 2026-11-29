@@ -17,7 +17,7 @@ public class AddRel extends GhidraScript
 	public void run() throws Exception
 	{
 		String name = getScriptArgs()[0];
-		String dir = "/home/lagamyrose/Github/SonicFantasy/sadxDecomp/rel/";
+		String dir = "/home/lagamyrose/Github/SonicSunset/sadxDecomp/rel/";
 		byte[] img = Files.readAllBytes(Path.of(dir + name + ".img"));
 		List<Address> entries = new ArrayList<>();
 		long lo = Long.MAX_VALUE, hi = 0;

@@ -5,7 +5,7 @@
 #include <cstdint>
 
 /*
-The part of Prefab and SpawnParams that is the game's (the seam between the engine and SonicFantasy; Prefab.h includes this file by name, and every game supplies its own). PrefabKind is what spawnPrefab (API.h) makes an entity of a prefab from; the engine needs External (a prefab made in the editor), and
+The part of Prefab and SpawnParams that is the game's (the seam between the engine and SonicSunset; Prefab.h includes this file by name, and every game supplies its own). PrefabKind is what spawnPrefab (API.h) makes an entity of a prefab from; the engine needs External (a prefab made in the editor), and
 hands every other kind to buildGamePrefab. The fields of Prefab and SpawnParams are in GamePrefabFields.inl and GameSpawnParams.inl.
 */
 

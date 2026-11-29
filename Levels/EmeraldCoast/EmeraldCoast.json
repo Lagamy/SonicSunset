@@ -441,6 +441,17 @@
   },
   "entities": [
     {
+      "name": "Sky",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "behaviors": [],
+      "shapes": [],
+      "sky": true
+    },
+    {
       "name": "DeathPlain",
       "position": [
         2619.4921875,

@@ -9,6 +9,38 @@
 #include <cctype>
 #include <cstdio>
 #include <exception>
+#include <filesystem>
+#include <format>
+
+std::string assetMatchKey(int game_, int kind_, std::string name_)
+{
+	/* Hypothesis that the names agree: SADX models "<rel>@0x<offset>" (spaces dropped), SADX textures their file name, Shadow ones the entry name after " > " without ".dff" / ".txd". All in ASCII lower case. */
+	size_t arrow = name_.find(" > ");
+	if(game_ == 1 && arrow != std::string::npos) name_ = name_.substr(arrow + 3);
+	if(game_ == 0 && kind_ == 0) name_.erase(std::remove(name_.begin(), name_.end(), ' '), name_.end());
+	if(game_ == 0 && kind_ == 1) name_ = std::filesystem::path(name_).filename().generic_string();
+	for(char& rChar : name_) rChar = static_cast<char>(std::tolower(static_cast<unsigned char>(rChar)));
+	if(game_ == 1 && name_.size() > 4 && (name_.ends_with(".dff") || name_.ends_with(".txd"))) name_.resize(name_.size() - 4);
+	return name_;
+}
+
+std::string assetTextureSet(int game_, const std::string& rSource_)
+{
+	/* A SADX .GVM's path, a Shadow .TXD's entry name (the part after " > " of the source). */
+	size_t arrow = rSource_.find(" > ");
+	return game_ == 1 && arrow != std::string::npos ? rSource_.substr(arrow + 3) : rSource_;
+}
+
+std::string assetMeshName(int game_, const std::string& rSource_)
+{
+	/* A land table is not a mesh. A SADX model is "<rel>@0x<offset in hex>", the name of its SAMesh, from the source "<rel> @ 0x<offset>"; a Shadow .DFF is its entry name, the part after " > ". */
+	if(rSource_.find("land table") != std::string::npos) return std::string();
+	size_t at = rSource_.find(" @ 0x");
+	size_t arrow = rSource_.find(" > ");
+	if(game_ == 0 && at != std::string::npos) return std::format("{}@0x{:X}", rSource_.substr(0, at), std::stoul(rSource_.substr(at + 5), nullptr, 16));
+	if(game_ == 1 && arrow != std::string::npos) return rSource_.substr(arrow + 3);
+	return rSource_;
+}
 
 namespace Graphics
 {

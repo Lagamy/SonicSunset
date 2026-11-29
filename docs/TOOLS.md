@@ -134,7 +134,7 @@ python3 tools/decompFunc.py FUN_800221a8 --lines 40-80           lines 40 to 80 
 - `patchDol.py` writes `main_nops.dol`, `main.dol` with the Gekko paired-single instructions replaced by nops (Ghidra can't decode them).
 - `shadow/runNops.sh` (run from `shadowDecomp/`) builds `decompiled_nops/pseudocode.c`, the decompile to use (the older `decompiled/` cuts update functions short).
 - `sadx/run.sh` and `sadx/runStg01.sh` (run from `sadxDecomp/`) build the SADX decompiles with `_Main.rel` or `_Stg01.rel` mapped in; `relTool.py` decompresses and describes a `.rel`, `buildRelImage.py` lays a relocated `.rel` out for Ghidra.
-- The Java scripts still write to absolute paths under `/home/lagamyrose/Github/SonicFantasy/`.
+- The Java scripts still write to absolute paths under `/home/lagamyrose/Github/SonicSunset/`.
 
 ## Other
 

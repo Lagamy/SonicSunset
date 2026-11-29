@@ -13,7 +13,7 @@ public class ExportDecompNops extends GhidraScript
 	@Override
 	public void run() throws Exception
 	{
-		String dir = "/home/lagamyrose/Github/SonicFantasy/shadowDecomp/decompiled_nops/";
+		String dir = "/home/lagamyrose/Github/SonicSunset/shadowDecomp/decompiled_nops/";
 		DecompInterface decomp = new DecompInterface();
 		decomp.openProgram(currentProgram);
 		int total = currentProgram.getFunctionManager().getFunctionCount();

@@ -39,10 +39,10 @@ local function playerState(player)
 end
 
 -- Counts down state.cooldown every tick (the dash panel's and the spring's launch cooldowns).
-sf.behavior("Cooldown", function(entity)
+sf.functions(sf.behavior("Cooldown"), {onUpdate = function(entity)
 	local state = sf.state(entity)
 	if state.cooldown > 0 then state.cooldown = state.cooldown - 1 end
-end)
+end})
 
 -- The ring (placeholder: not decoded): touched by the player it is counted and removed. state.collected is set at once, since contacts are tested every tick and the removal happens at the start of the next.
 local function ringTouched(ring, player)

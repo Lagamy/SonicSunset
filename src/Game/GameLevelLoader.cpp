@@ -129,34 +129,6 @@ void buildGameLevel(Level& rLevel_, Recipe& rRecipe_, bool keepInstance_)
 	}
 }
 
-#ifdef EDITOR
-bool writeGameLevelFile(const NewLevelFile& rLevel_, nlohmann::ordered_json& rFile_)
-{
-	nlohmann::ordered_json& file = rFile_;
-	if(rLevel_.engine == "sadx")
-	{
-		if(rLevel_.landTableRel.empty() || rLevel_.landTableOffset.empty() || rLevel_.textures.empty()) throw std::runtime_error("an sadx level needs the land table's module and offset and the textures.");
-		file["landTable"] = {{"rel", rLevel_.landTableRel}, {"offset", rLevel_.landTableOffset}};
-		file["textures"] = rLevel_.textures;
-	}
-	else if(rLevel_.engine == "sth2005")
-	{
-		std::vector<std::string> sections = splitList(rLevel_.sections);
-		if(sections.empty() || rLevel_.textures.empty() || rLevel_.txd.empty()) throw std::runtime_error("an sth2005 level needs sections and the texture archive with its txd.");
-		file["sections"] = sections;
-		file["textures"] = {{"archive", rLevel_.textures}, {"txd", rLevel_.txd}};
-	}
-	else return false;
-
-	/* The placement files, entity table and type names are disc formats. */
-	std::vector<std::string> placementFiles = splitList(rLevel_.placementFiles);
-	if(!placementFiles.empty()) file["placementFiles"] = placementFiles;
-	if(!rLevel_.entityTable.empty()) file["entityTable"] = rLevel_.entityTable;
-	if(!rLevel_.typeNames.empty()) file["typeNames"] = rLevel_.typeNames;
-	return true;
-}
-#endif
-
 void forEachSAEntityKey(const std::function<void(const SAEntityKey&)>& rFunction_)
 {
 	for(const auto& [tableName, pTable] : saEntityTables)

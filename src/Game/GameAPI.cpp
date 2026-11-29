@@ -1,6 +1,9 @@
 #include "API.h"
 #include "Entity.h"
 #include "Globals.h"
+#ifdef EDITOR
+#include "imgui.h"
+#endif
 
 /*
 Sets the animation an entity wants (Entity::animationIntent): the graphics side switches to it once a frame, only if it is not already playing, so a behaviour can call this every tick. The key has to outlive the
@@ -31,3 +34,10 @@ void changeAnimation(PoolId entityId_, const STH2005::MotionKey& rKey_, bool loo
     Entity& rEntity = Globals::Game::entities[entityId_];
     rEntity.animationIntent = AnimationIntent{nullptr, &rKey_, loop_};
 }
+
+#ifdef EDITOR
+void drawGameDebugOptions()
+{
+    ImGui::Text("Rings: %d", rings);
+}
+#endif

@@ -8,6 +8,16 @@
 #include <unordered_map>
 #include <vector>
 
+/*
+How the game's catalog names its assets, for the AssetPanel (game_ is the position of the game in GameSources, kind_ 0 = model, 1 = texture, source_ the catalog's source column):
+assetMatchKey: what an asset is matched by between the catalog's source and an entity's disc mesh / texture name.
+assetTextureSet: the name a texture tile's set goes by in a "TEXTURE" drag payload and in discTextureTiles.
+assetMeshName: the name a model tile gives the inspector's Mesh tab; empty = the tile has no mesh to give.
+*/
+std::string assetMatchKey(int game_, int kind_, std::string name_);
+std::string assetTextureSet(int game_, const std::string& rSource_);
+std::string assetMeshName(int game_, const std::string& rSource_);
+
 namespace Graphics
 {
 struct PrefabThumbnails;

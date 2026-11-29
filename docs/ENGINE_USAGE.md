@@ -4,7 +4,7 @@ How to use the engine as it is: load a level, describe a level in JSON, add a le
 
 ## Loading a level
 
-Levels are made in one place: `Loading::loadLevel(name)` (`IluminationEngine/src/Loading/LevelLoader.cpp`). From Lua:
+Levels are made in one place: `Loading::loadLevel(name)` (`SunsetEngine/src/Loading/LevelLoader.cpp`). From Lua:
 
 ```lua
 local level = sf.loadLevel("EmeraldCoast")   -- or "Stg0100", "Stg0000"; returns the level handle
@@ -63,7 +63,7 @@ The level's own recipe fields stay as they are: the keys keep naming the game's 
 | `transforms` | optional, list of `{ "index", "rotation": [9 numbers], "scale": [x,y,z] }`: the rotation and scale of the level's own entity number `index`, written when either differs from the game's data (written 2026-10-08, nothing built or run) |
 | `behaviors` | optional, list of `{ "index", "added", "removed" }`: behaviour names the level's own entity number `index` has more or less than the game's data plus the `prefabs` edits give it |
 | `shapes` | optional, list of `{ "index", "shapes": [shapes] }`: the whole bound area of the level's own entity number `index`, written when it differs from the game's data plus the `prefabs` edits (so a later change of the game's data does not reach it) |
-| `externals` | optional, list of `{ "index", "values": { "<behaviour>": { "<field>": value } } }`: the external field values (`sf.behavior`'s third argument, `Entity::externals`) of the level's own entity number `index`; `added[]` entries carry the same object as `"externals"`. A number, bool or string is itself, a vec3 `[x,y,z]`, a prefab its name (null = none), a level (type "level", 2026-10-17, not run; set by dragging from the Levels tab) its name (null = none), an entity its index in the level (own entities: `index`; added ones: `sourceEntityCount` plus their place in `added`; null = none or not in the level), resolved after the added entities exist (`Level::resolveExternalEntities`). Values of a behaviour or field no script declares are reported and skipped (written 2026-10-08, nothing built or run) Values no declared field takes when the level loads (behaviour or field not declared yet, wrong type) are kept as they are and written back by the next save. |
+| `externals` | optional, list of `{ "index", "values": { "<behaviour>": { "<field>": value } } }`: the external field values (`sf.fields`, `Entity::externals`) of the level's own entity number `index`; `added[]` entries carry the same object as `"externals"`. A number, bool or string is itself, a vec3 `[x,y,z]`, a prefab its name (null = none), a level (type "level", 2026-10-17, not run; set by dragging from the Levels tab) its name (null = none), an entity its index in the level (own entities: `index`; added ones: `sourceEntityCount` plus their place in `added`; null = none or not in the level), resolved after the added entities exist (`Level::resolveExternalEntities`). Values of a behaviour or field no script declares are reported and skipped (written 2026-10-08, nothing built or run) Values no declared field takes when the level loads (behaviour or field not declared yet, wrong type) are kept as they are and written back by the next save. |
 | `textures` | optional, list of `{ "index", "texture": texture }`: the texture of the level's own entity number `index`, written when it differs from its prefab's (`"default"` puts the model's own back over a prefab-wide one); a texture that can't be used (external file gone, disc texture that does not fit) is reported and the entity keeps its own |
 
 ### `"source"` (both engines, optional; written by the editor's File > Save Source Game Level; 2026-10-08, nothing built or run)
@@ -117,14 +117,14 @@ Where the two players' resources are: `Assets/External/Players/Sonic.json` and `
 
 ## Adding a level
 
-1. In the editor: File > New level... (name, engine, shader, disc paths, or for gltf the model and collision files, which are imported into the level's folder; `Loading::createLevelFile` writes `Assets/Levels/<Name>.json` and `Levels/<Name>.json` and the editor loads it; refuses a name that exists; not run). Or write `Levels/<Name>.json` by hand (copy the nearest of the same engine). `skippedTextures`, `skippedEntries` and `position` are only written by hand.
+1. A glTF level, in the editor: File > New level... (name, model and collision files, which are imported into the level's folder; `Loading::createLevelFile` writes `Assets/Levels/<Name>/<Name>.json` and `Levels/<Name>/<Name>.json` and the editor loads it; refuses a name that exists; not run). An sadx or sth2005 level: write `Levels/<Name>/<Name>.json` by hand (copy the nearest of the same engine).
 2. If it needs a generated table: generate it (`tools/genEntityKeys.py`, `tools/genSAEntityKeys.py`), add one line to the matching map in `LevelLoader.cpp`.
 3. Call `sf.loadLevel("<Name>")`; add its camera and player starts to `Scripts/game.lua`.
 4. Rebuild (the JSON is copied at build time, not at run time).
 
 ## Adding a game
 
-A new `"engine"` string (`"gltf"` was added this way: `fillGLTF`, `Level::setGLTFGPUInstance` / `setGLTFCollision`, `GLTF_FILE` in `SourceEngineEnum`): add a `fill<Engine>` function (JSON to key, strings kept in the `Recipe`) and a branch in `readRecipe` and `loadLevel` of `LevelLoader.cpp`, plus the `Level` methods for its instance, collision and entities (`IluminationEngine/src/Objects/Level.*`).
+A new `"engine"` string (`"gltf"` was added this way: `fillGLTF`, `Level::setGLTFGPUInstance` / `setGLTFCollision`, `GLTF_FILE` in `SourceEngineEnum`): add a `fill<Engine>` function (JSON to key, strings kept in the `Recipe`) and a branch in `readRecipe` and `loadLevel` of `LevelLoader.cpp`, plus the `Level` methods for its instance, collision and entities (`SunsetEngine/src/Objects/Level.*`).
 
 ## Limits
 

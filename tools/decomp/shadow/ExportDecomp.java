@@ -13,7 +13,7 @@ public class ExportDecomp extends GhidraScript
 	@Override
 	public void run() throws Exception
 	{
-		String dir = "/home/lagamyrose/Github/SonicFantasy/shadowDecomp/decompiled/";
+		String dir = "/home/lagamyrose/Github/SonicSunset/shadowDecomp/decompiled/";
 		DecompInterface decomp = new DecompInterface();
 		decomp.openProgram(currentProgram);
 		int total = currentProgram.getFunctionManager().getFunctionCount();

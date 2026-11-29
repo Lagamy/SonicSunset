@@ -50,10 +50,10 @@ local NATIVE_SNAP = {
 local snapGiven = {}
 local snapMode = {}
 
-sf.behavior("GroundSnap", function(entity)
+sf.functions(sf.behavior("GroundSnap"), {onUpdate = function(entity)
 	local mode = snapMode[entity]
 	if mode ~= nil then sf.setGroundSnapMode(entity, mode) end
-end)
+end})
 
 -- Called on every level load for one player: attaches GroundSnap on demand and sets which mode it applies (nil = the character's own).
 local function setLevelSnap(entity, levelGame)
@@ -99,7 +99,7 @@ end
 local lHeld = false
 local unloading = false
 local pending = nil
-sf.behavior("LevelSwitch", function(entity)
+sf.functions(sf.behavior("LevelSwitch"), {onUpdate = function(entity)
 	if unloading then
 		if level ~= sf.none and sf.levelExists(level) then return end
 		unloading = false
@@ -128,7 +128,7 @@ sf.behavior("LevelSwitch", function(entity)
 		unloadCurrent()
 		unloading = true
 	end
-end)
+end})
 
 -- What the LoadLevel / LoadHubWorld triggers of main.lua call: the level goes at the next tick, then that one is loaded (name nil: the first entry of HubWorld.json). Ignored while a change is under way.
 function requestLevelLoad(name, hub)

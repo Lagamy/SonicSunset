@@ -4,7 +4,7 @@
 #include <string>
 
 /*
-The part of Entity that is the game's (the seam between the engine and SonicFantasy; the engine includes this file by name from Entity.h, and every game supplies its own).
+The part of Entity that is the game's (the seam between the engine and SonicSunset; the engine includes this file by name from Entity.h, and every game supplies its own).
 SourceEngineEnum: which engine's data the entity's instance comes from; selects the instance pool instanceId refers to. The engine needs GLTF_FILE, a Level's (glTF levels) and an external-only entity's (setExternalOnly): it has no instance, only an external model.
 */
 enum SourceEngineEnum
@@ -21,8 +21,6 @@ inline constexpr SourceEngineEnum DefaultSourceEngine = SA_NINJA;
 inline constexpr SourceEngineEnum GameSources[] = {SA_NINJA, STH2005_ONE};
 inline constexpr int GameSourceCount = 2;
 
-/* The "engine" a File > New level starts with (the names a level file can have are the game's, Game/GameLevelLoader.h; "gltf" is the engine's). */
-inline constexpr const char* DefaultLevelEngine = "sadx";
 
 /* The folder of each engine's scripts under Scripts/ (the Assets tab). */
 inline constexpr const char* GameScriptFolders[GameSourceCount] = {"sadx", "shadow"};

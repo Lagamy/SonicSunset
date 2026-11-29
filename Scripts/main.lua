@@ -19,7 +19,7 @@ local function activate(index)
 	sf.followCamera(players[index])
 end
 
-sf.behavior("PlayerSwitch", function(entity)
+sf.functions(sf.behavior("PlayerSwitch"), {onUpdate = function(entity)
 	local controlled = not sf.debugMode()
 	local jPressed = controlled and sf.key("J")
 	local switch = jPressed and not jHeld
@@ -51,7 +51,7 @@ sf.behavior("PlayerSwitch", function(entity)
 			end
 		end
 	end
-end)
+end})
 
 function attachPlayer(entity)
 	local attach = ATTACH[sf.name(entity)]
@@ -85,7 +85,7 @@ end
 -- Triggers that change the level. The collision behaviours LoadLevel and LoadHubWorld (tags of the same names) act on a Body that touches them; the level to load is the string `level` of the touching shape's own values
 -- (the third argument of the interaction function), set per shape in the BoundArea tab of the editor's Inspector (a file of Levels/; for LoadHubWorld the level that is active, empty = the first entry of HubWorld.json).
 -- LoadLevelFields only declares that field: the collision behaviours name it with fields = "LoadLevelFields". game.lua does the change (requestLevelLoad).
-sf.behavior("LoadLevelFields", function(entity) end, {level = {type = "level", default = "", external = true}})
+sf.fields(sf.behavior("LoadLevelFields"), {level = {type = "level", default = "", external = true}})
 
 local tagBody = sf.tag("Body")
 local tagLoadLevel = sf.tag("LoadLevel")

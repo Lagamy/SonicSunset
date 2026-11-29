@@ -1154,13 +1154,13 @@ end
 
 -- ==== Behavior and entry points ====
 -- The tick's input comes from the replay when one runs (SadxReplay.step also counts its tick, so it runs before the lock's early return); the log line follows the step.
-sf.behavior("Player", function(entity)
+sf.functions(sf.behavior("Player"), {onUpdate = function(entity)
 	local replay = SadxReplay.step()
 	local motion = playerStep(entity, replay)
 	local wx, wz, mag, a, b = 0, 0, 0, false, false
 	if replay ~= nil then wx, wz, mag, a, b = replay.wx, replay.wz, replay.mag, replay.a, replay.b end
 	SadxReplay.log(entity, motion, wx, wz, mag, a, b)
-end)
+end})
 
 -- Called by main.lua's attachPlayer for the Sonic entity.
 -- The player's state table as it starts (also after the engine's reset: resetPlayers, main.lua).

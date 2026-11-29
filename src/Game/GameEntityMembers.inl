@@ -1,5 +1,5 @@
 /*
-The members of Entity that are the game's, included inside the struct by Entity.h (the seam between the engine and SonicFantasy; every game supplies its own). Defined in Game/GameEntity.cpp.
+The members of Entity that are the game's, included inside the struct by Entity.h (the seam between the engine and SonicSunset; every game supplies its own). Defined in Game/GameEntity.cpp.
 An entity is created first and gets its instance afterwards, with setSAGPUInstance or setONEGPUInstance; only one of the two can be called, once: an entity has a single instance.
 The instance is created from resource keys (ResourceKeys.h): whatever the keys name that is not loaded yet is loaded then, and it stays loaded while any instance uses it. The textures are optional (the overload without them is untextured).
 A ONE instance can switch to another mesh or .TXD entry of its archive later with changeActiveMesh / changeActiveTexture, and replace one part of its mesh with switchMeshPart.

@@ -10,12 +10,14 @@
 #include "ONEInstance.h"
 #include "lua.h"
 #include "lauxlib.h"
+#include <glm/gtc/constants.hpp>
+#include <glm/gtc/matrix_transform.hpp>
 #include <string>
 #include <unordered_map>
 #include <vector>
 
 /*
-The functions of the table `sf` that are the game's (the engine side is Scripting/ScriptAPI.cpp): the characters' motions and poses, the effects, and the spawning of the two players.
+The functions of the table `sf` that are the game's (the engine side is Scripting/ScriptAPI.cpp): the characters' motions and poses, the effects, the spawning of the two players, rotateBamsZXY(x, y, z, az, ax, ay), the ring count and setGroundSnapMode.
 */
 namespace Scripting
 {
@@ -241,11 +243,57 @@ static int spawnPlayer(lua_State* pLua_)
 	return pushSpawned(pLua_, id);
 }
 
+/* A vector turned about z, then x, then y by angles in BAMS (65536 = a turn), the order the games' objects use (the matrix is Rz * Rx * Ry, as for the dash panel). */
+static int rotateBamsZXY(lua_State* pLua_)
+{
+	constexpr float BamsToRadians = glm::two_pi<float>() / 65536.0f;
+	glm::vec3 vector = checkVector(pLua_, 1);
+	float z = static_cast<float>(luaL_checknumber(pLua_, 4)) * BamsToRadians;
+	float x = static_cast<float>(luaL_checknumber(pLua_, 5)) * BamsToRadians;
+	float y = static_cast<float>(luaL_checknumber(pLua_, 6)) * BamsToRadians;
+	glm::mat4 rotation = glm::rotate(glm::mat4(1.0f), z, glm::vec3(0.0f, 0.0f, 1.0f));
+	rotation = glm::rotate(rotation, x, glm::vec3(1.0f, 0.0f, 0.0f));
+	rotation = glm::rotate(rotation, y, glm::vec3(0.0f, 1.0f, 0.0f));
+	return pushVector(pLua_, glm::vec3(rotation * glm::vec4(vector, 0.0f)));
+}
+
+/* rings() and setRings(n): the rings the player holds. */
+static int getRings(lua_State* pLua_)
+{
+	lua_pushinteger(pLua_, ::rings);
+	return 1;
+}
+
+static int setRings(lua_State* pLua_)
+{
+	::rings = static_cast<int>(luaL_checkinteger(pLua_, 1));
+	return 0;
+}
+
+/* setGroundSnapMode(e, {ray = bool, radius = number, minNormalY = number, blockedByWall = bool, whileRising = bool}): how the snap finds the ground (ray: the game's probe, Game/GamePhysics.cpp, with radius, minNormalY and blockedByWall); a field left out keeps its value. */
+static int setGroundSnapMode(lua_State* pLua_)
+{
+	Physics::PhysicsBody& rBody = checkBody(pLua_, 1);
+	luaL_checktype(pLua_, 2, LUA_TTABLE);
+	if(lua_getfield(pLua_, 2, "ray") != LUA_TNIL) rBody.snapByGame = lua_toboolean(pLua_, -1) != 0;
+	lua_pop(pLua_, 1);
+	if(lua_getfield(pLua_, 2, "radius") != LUA_TNIL) rBody.snapRadius = static_cast<float>(luaL_checknumber(pLua_, -1));
+	lua_pop(pLua_, 1);
+	if(lua_getfield(pLua_, 2, "minNormalY") != LUA_TNIL) rBody.snapMinNormalY = static_cast<float>(luaL_checknumber(pLua_, -1));
+	lua_pop(pLua_, 1);
+	if(lua_getfield(pLua_, 2, "blockedByWall") != LUA_TNIL) rBody.snapBlockedByWall = lua_toboolean(pLua_, -1) != 0;
+	lua_pop(pLua_, 1);
+	if(lua_getfield(pLua_, 2, "whileRising") != LUA_TNIL) rBody.snapWhileRising = lua_toboolean(pLua_, -1) != 0;
+	lua_pop(pLua_, 1);
+	return 0;
+}
+
 void registerGameAPI(lua_State* pLua_)
 {
 	const luaL_Reg functions[] = {
 		{"animate", guarded<animate>}, {"blink", guarded<blink>}, {"pose", guarded<pose>}, {"setAnimationScaleMode", guarded<setAnimationScaleMode>}, {"setAnimationEulerOrder", guarded<setAnimationEulerOrder>}, {"motionRange", guarded<motionRange>}, {"bone", guarded<bone>}, {"lowestPoint", guarded<lowestPoint>},
-		{"setDashTrail", guarded<setDashTrail>}, {"setEffectBall", guarded<setEffectBall>}, {"spawnDashSphere", guarded<spawnDashSphere>}, {"spawnDashTrail", guarded<spawnDashTrail>}, {"spawnPlayer", guarded<spawnPlayer>},
+		{"setDashTrail", guarded<setDashTrail>}, {"setEffectBall", guarded<setEffectBall>}, {"spawnDashSphere", guarded<spawnDashSphere>}, {"spawnDashTrail", guarded<spawnDashTrail>}, {"spawnPlayer", guarded<spawnPlayer>}, {"rotateBamsZXY", guarded<rotateBamsZXY>},
+		{"rings", guarded<getRings>}, {"setRings", guarded<setRings>}, {"setGroundSnapMode", guarded<setGroundSnapMode>},
 		{nullptr, nullptr}
 	};
 	luaL_setfuncs(pLua_, functions, 0);

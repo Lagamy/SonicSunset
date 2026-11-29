@@ -415,7 +415,9 @@ void Entity::drawInstance()
 	{
 		Graphics::Texture* pTexture = this->sourceEngine == SA_NINJA ? Graphics::getSAInstance(this->instanceId).pOverrideTexture : Graphics::getONEInstance(this->instanceId).pOverrideTexture;
 		PoolId shaderId = this->sourceEngine == SA_NINJA ? Graphics::getSAInstance(this->instanceId).shaderId : Graphics::getONEInstance(this->instanceId).shaderId;
-		this->pOverrideModel->draw(shaderId, this->sourceEngine == STH2005_ONE, this->transform, pTexture);
+		/* An external model is not skinned, and the last ONEInstance draw may have left the Shadow shader's skinned uniform set. A uniform is state of its program object, so it can be set without binding the program. */
+		if(this->sourceEngine == STH2005_ONE) glProgramUniform1i(Graphics::shaders[shaderId].id, Graphics::SkinnedLocation, 0);
+		this->pOverrideModel->draw(shaderId, this->transform, pTexture);
 		return;
 	}
 	switch(this->sourceEngine)

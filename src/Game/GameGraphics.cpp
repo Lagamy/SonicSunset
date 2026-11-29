@@ -30,6 +30,7 @@ namespace Graphics
 		effectBalls.destroy();
 		dashSpheres.destroy();
 		sonicTrail.destroy();
+		destroyONEBoneBuffer();
 		oneArchives.clear();
 		saMeshes.clear();
 		relModules.clear();
